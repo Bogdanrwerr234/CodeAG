@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Угадай число</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #f9fafb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #263653, #111827 55%);
+    }
+    main {
+      width: min(100%, 440px);
+      padding: 32px;
+      border: 1px solid #374151;
+      border-radius: 20px;
+      background: #1f2937;
+      box-shadow: 0 24px 70px #0005;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(2rem, 8vw, 2.7rem); }
+    .intro, .hint { color: #cbd5e1; line-height: 1.6; }
+    form { display: flex; gap: 10px; margin: 24px 0 16px; }
+    input, button {
+      min-height: 48px;
+      border-radius: 10px;
+      font: inherit;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0 14px;
+      border: 1px solid #64748b;
+      background: #0f172a;
+      color: #fff;
+    }
+    button {
+      padding: 0 18px;
+      border: 0;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #7dd3fc; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 3px;
+    }
+    button:disabled, input:disabled { opacity: .6; cursor: not-allowed; }
+    .status { min-height: 52px; margin: 12px 0; font-size: 1.1rem; }
+    .count { color: #cbd5e1; }
+    .restart {
+      width: 100%;
+      margin-top: 14px;
+      background: #a78bfa;
+      color: #1e1b4b;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Угадай число</h1>
+    <p class="intro">Я загадал число от 1 до 100. Попробуй найти его за 7 попыток!</p>
+    <p class="hint">Введи число и нажми «Проверить».</p>
+    <form id="guess-form">
+      <label for="guess" hidden>Твоё число от 1 до 100</label>
+      <input id="guess" name="guess" type="number" min="1" max="100" inputmode="numeric" placeholder="Например, 42" required>
+      <button type="submit">Проверить</button>
+    </form>
+    <p id="status" class="status" role="status" aria-live="polite">Жду твою первую попытку.</p>
+    <p id="count" class="count">Попыток использовано: 0 из 7</p>
+    <button id="restart" class="restart" type="button">Начать заново</button>
+  </main>
+  <script>
+    const maxAttempts = 7;
+    const form = document.querySelector("#guess-form");
+    const input = document.querySelector("#guess");
+    const status = document.querySelector("#status");
+    const count = document.querySelector("#count");
+    const restart = document.querySelector("#restart");
+    let secret;
+    let attempts;
+    let finished;
+
+    function startGame() {
+      secret = Math.floor(Math.random() * 100) + 1;
+      attempts = 0;
+      finished = false;
+      input.disabled = false;
+      form.querySelector("button").disabled = false;
+      input.value = "";
+      status.textContent = "Жду твою первую попытку.";
+      count.textContent = "Попыток использовано: 0 из 7";
+      input.focus();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (finished) return;
+
+      const guess = Number(input.value);
+      if (!Number.isInteger(guess) || guess < 1 || guess > 100) {
+        status.textContent = "Введи целое число от 1 до 100.";
+        input.focus();
+        return;
+      }
+
+      attempts += 1;
+      count.textContent = `Попыток использовано: ${attempts} из ${maxAttempts}`;
+
+      if (guess === secret) {
+        status.textContent = `Верно! Это число ${secret}. Ты угадал(а) за ${attempts} ${attempts === 1 ? "попытку" : "попытки"}!`;
+        finished = true;
+      } else if (attempts === maxAttempts) {
+        status.textContent = `Попытки закончились. Загаданное число было ${secret}.`;
+        finished = true;
+      } else {
+        status.textContent = guess < secret ? "Моё число больше. Попробуй ещё!" : "Моё число меньше. Попробуй ещё!";
+      }
+
+      if (finished) {
+        input.disabled = true;
+        form.querySelector("button").disabled = true;
+        restart.focus();
+      } else {
+        input.value = "";
+        input.focus();
+      }
+    });
+
+    restart.addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>
